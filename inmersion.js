@@ -35,7 +35,6 @@
 
   /* fotos que se abren en círculo */
   var fotos = ".recorrido figure img, .galeria figure img, #galeria figure img";
-  document.querySelectorAll(fotos).forEach(function (i) { i.classList.add("ventana"); });
   alVer(fotos, function (i) {
     i.classList.add("ventana-abierta");
     setTimeout(function () { i.classList.remove("ventana", "ventana-abierta"); }, 1300);
