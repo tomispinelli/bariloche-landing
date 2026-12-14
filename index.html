@@ -208,10 +208,16 @@ footer .legales a{text-underline-offset:3px}
 </style>
 <style>
 #progreso{position:fixed;top:0;left:0;height:3px;width:0;background:#D4A633;z-index:10001;transition:width .08s linear}
-.revelar{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
-.revelar.visible{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.revelar{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 html{scroll-behavior:smooth}
+.magia-estela{position:fixed;inset:0;pointer-events:none;z-index:10000}
+.magia-polvo{position:absolute;left:0;top:0;pointer-events:none;z-index:1;mix-blend-mode:screen;will-change:transform}
+.cabezal .foto{will-change:transform}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+ .cabezal h1 em{background:linear-gradient(100deg,#D4A633 0%,#D4A633 42%,#FFF4D0 50%,#D4A633 58%,#D4A633 100%);background-size:250% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo-verbo 5.5s ease-in-out 1.4s infinite}
+}
+@keyframes brillo-verbo{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.cabezal h1 em{animation:none}}
 #aviso-academico{background:#282C30;color:#F6F3EC;font:13px Roboto,sans-serif;text-align:center;padding:8px 12px}
 </style>
 </head>
@@ -409,9 +415,7 @@ html{scroll-behavior:smooth}
 </script>
 <div id="progreso" aria-hidden="true"></div>
 <script>(function(){var p=document.getElementById('progreso');function up(){var h=document.documentElement;var m=h.scrollHeight-h.clientHeight;p.style.width=(m>0?h.scrollTop/m*100:0)+'%';}
-addEventListener('scroll',up,{passive:true});up();
-if(!('IntersectionObserver' in window))return;var els=document.querySelectorAll('main section, body > section, footer');
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});},{threshold:.12});
-els.forEach(function(el,i){if(i===0||el.classList.contains('cabezal'))return;el.classList.add('revelar');io.observe(el);});})();</script>
+addEventListener('scroll',up,{passive:true});up();})();</script>
+<script src="magia.js" defer></script>
 </body>
 </html>
