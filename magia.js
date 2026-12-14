@@ -67,7 +67,11 @@
     var d = Math.hypot(e.clientX - ux, e.clientY - uy); if (d < 9) return;
     nace(e.clientX, e.clientY, 0.9, Math.min(3, 1 + ((d / 40) | 0))); ux = e.clientX; uy = e.clientY;
   }, { passive: true });
-  addEventListener("pointerdown", function (e) { nace(e.clientX, e.clientY, 3.2, e.pointerType === "touch" ? 14 : 22); }, { passive: true });
+  addEventListener("pointerdown", function (e) { nace(e.clientX, e.clientY, 3.2, e.pointerType === "touch" ? 14 : 22); if (e.pointerType === "touch" && navigator.vibrate) navigator.vibrate(8); }, { passive: true });
+  var tx0 = null, ty0 = null;
+  addEventListener("touchmove", function (e) { var t = e.touches[0]; if (!t) return; if (tx0 !== null && Math.hypot(t.clientX - tx0, t.clientY - ty0) < 14) return; nace(t.clientX, t.clientY, 0.8, 2); tx0 = t.clientX; ty0 = t.clientY; }, { passive: true });
+  addEventListener("touchend", function () { tx0 = ty0 = null; }, { passive: true });
+  window.magiaNace = nace;
 
   /* ---------- 2 y 3 · cabezal: polvo dorado y zoom hacia la miniatura ---------- */
   var cab = document.querySelector(".cabezal"), foto = cab && cab.querySelector(".foto");
@@ -113,15 +117,24 @@
   function arranca() { if (!vivo) { vivo = true; requestAnimationFrame(polvo); } }
 
   /* hipérbole: al bajar, la cámara entra en la miniatura */
-  var pedido = false;
+  var pedido = false, tx = 0, ty = 0;
   function zoom() {
     pedido = false;
-    var y = Math.min(Math.max(scrollY / (cab.offsetHeight || 1), 0), 1), e = 1 + y * 0.24;
-    foto.style.transform = "scale(" + e + ")"; pc.style.transform = "scale(" + e + ")";
+    var y = Math.min(Math.max(scrollY / (cab.offsetHeight || 1), 0), 1), e = 1.06 + y * 0.24, tr = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0) scale(" + e.toFixed(4) + ")";
+    foto.style.transform = tr; pc.style.transform = tr;
     if (texto) { texto.style.transform = "translateY(" + (-y * 70) + "px)"; texto.style.opacity = String(1 - y * 0.95); }
   }
   addEventListener("scroll", function () { if (!pedido) { pedido = true; requestAnimationFrame(zoom); } }, { passive: true });
 
+  function pide() { if (!pedido) { pedido = true; requestAnimationFrame(zoom); } }
+  cab.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var b = cab.getBoundingClientRect(); tx = ((e.clientX - b.left) / b.width - .5) * -22; ty = ((e.clientY - b.top) / b.height - .5) * -14; pide(); });
+  cab.addEventListener("pointerleave", function () { tx = ty = 0; pide(); });
+  function giro(e) { if (e.gamma == null) return; var g = Math.max(-30, Math.min(30, e.gamma)), bt = Math.max(-25, Math.min(25, (e.beta || 45) - 45)); tx = g / 30 * -18; ty = bt / 25 * -12; pide(); }
+  var pedido_permiso = false;
+  function activarGiro() { if (pedido_permiso) return; pedido_permiso = true;
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") { DeviceOrientationEvent.requestPermission().then(function (r) { if (r === "granted") addEventListener("deviceorientation", giro); }).catch(function () {}); }
+    else if (window.DeviceOrientationEvent) addEventListener("deviceorientation", giro); }
+  if (matchMedia("(hover: none)").matches) { if (!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function")) activarGiro(); addEventListener("pointerdown", activarGiro, { passive: true }); }
   tallaCab(); addEventListener("resize", tallaCab);
   if (!foto.complete) foto.addEventListener("load", tallaCab);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(tallaCab);
